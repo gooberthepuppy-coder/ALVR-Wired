@@ -11,6 +11,9 @@ use std::fmt::{Display, Formatter};
 pub const PACKAGE_NAME_STORE: &str = "alvr.client";
 pub const PACKAGE_NAME_GITHUB_DEV: &str = "alvr.client.dev";
 pub const PACKAGE_NAME_GITHUB_STABLE: &str = "alvr.client.stable";
+// Separate application id of the wired fork client, so it can be installed alongside (and
+// is preferred over) any official ALVR client installed on the same headset.
+pub const PACKAGE_NAME_WIRED: &str = "alvr.client.wired";
 
 // Platform of the device. It is used to match the VR runtime and enable features conditionally.
 #[derive(PartialEq, Eq, Clone, Copy)]

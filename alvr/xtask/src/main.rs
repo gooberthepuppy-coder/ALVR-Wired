@@ -48,6 +48,7 @@ FLAGS:
     --keep-config       Preserve the configuration file between rebuilds (session.json)
     --no-nvidia         Disables nVidia support on Linux. For prepare-deps subcommand
     --release           Optimized build with less debug checks. For build subcommands
+    --distribution      Optimized build with LTO and single codegen unit (slowest build). For build subcommands
     --profiling         Enable Profiling
     --gpl               Bundle GPL libraries (FFmpeg). Only for Windows
     --nightly           Append nightly tag to versions. For bump subcommand
@@ -171,7 +172,9 @@ fn main() {
     } else if let Ok(Some(subcommand)) = args.subcommand() {
         let no_nvidia = args.contains("--no-nvidia");
         let is_release = args.contains("--release");
-        let profile = if is_release {
+        let profile = if args.contains("--distribution") {
+            Profile::Distribution
+        } else if is_release {
             Profile::Release
         } else {
             Profile::Debug

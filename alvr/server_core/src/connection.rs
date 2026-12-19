@@ -297,6 +297,27 @@ pub fn discovery_loop(ctx: Arc<ConnectionContext>, lifecycle_state: Arc<RwLock<L
         }
     };
 
+    // Wired-first fork: register and trust the USB client on startup so a headset plugged in
+    // over USB connects without first having to enable it in the dashboard devices page.
+    if !SESSION_MANAGER
+        .read()
+        .client_list()
+        .contains_key(WIRED_CLIENT_HOSTNAME)
+    {
+        let mut session_manager_lock = SESSION_MANAGER.write();
+        session_manager_lock.update_client_connections(
+            WIRED_CLIENT_HOSTNAME.to_owned(),
+            ClientConnectionsAction::AddIfMissing {
+                trusted: true,
+                manual_ips: vec![],
+            },
+        );
+        session_manager_lock.update_client_connections(
+            WIRED_CLIENT_HOSTNAME.to_owned(),
+            ClientConnectionsAction::SetDisplayName("Quest 3S (USB)".into()),
+        );
+    }
+
     let mut wired_connection = None;
 
     while *lifecycle_state.read() != LifecycleState::ShuttingDown {

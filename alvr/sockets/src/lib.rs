@@ -51,6 +51,13 @@ pub const MDNS_DEVICE_ID_KEY: &str = "device_id";
 
 pub const WIRED_CLIENT_HOSTNAME: &str = "client.wired";
 
+// Wired connections are tunneled by ADB and terminate on loopback on both ends. TCP is a
+// reliable byte stream, so shard boundaries do not have to match a network MTU. Using large
+// shards on loopback links cuts the number of write syscalls, mutex lock/unlocks and shard
+// headers per video frame by roughly 45x compared to the 1400 byte default packet_size.
+// Both peers independently detect loopback and apply the same shard size.
+pub const WIRED_MAX_PACKET_SIZE: usize = 64 * 1024;
+
 const SHARD_COMMON_PREFIX_SIZE: usize = mem::size_of::<u16>() // stream ID
     + mem::size_of::<u32>() // packet index
     + mem::size_of::<u32>() // shards count
@@ -443,6 +450,7 @@ impl SocketPoller {
     }
 }
 
+#[derive(Clone)]
 pub struct SocketConnectionConfig {
     pub timeout: Duration,
     pub buffer_config: SocketBufferConfig,
@@ -468,7 +476,16 @@ impl SocketConnection {
         maybe_udp_socket: Option<UdpSocket>,
         config: &SocketConnectionConfig,
     ) -> ConResult<Self> {
-        let (tcp_writer, tcp_reader) = tcp::split_multiplexed(tcp_stream, config).to_con()?;
+        // Wired (USB/ADB) connections run over loopback: use large TCP shards there.
+        let mut config = config.clone();
+        if tcp_stream
+            .peer_addr()
+            .is_ok_and(|addr| addr.ip().is_loopback())
+        {
+            config.max_packet_size = config.max_packet_size.max(WIRED_MAX_PACKET_SIZE);
+        }
+
+        let (tcp_writer, tcp_reader) = tcp::split_multiplexed(tcp_stream, &config).to_con()?;
 
         let (maybe_udp_writer, maybe_udp_poller) = match maybe_udp_socket {
             Some(socket) => {

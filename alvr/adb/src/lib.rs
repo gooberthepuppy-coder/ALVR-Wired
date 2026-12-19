@@ -6,6 +6,7 @@ use alvr_common::{dbg_connection, error, warn};
 use alvr_session::WiredClientAutoLaunchConfig;
 use alvr_system_info::{
     ClientFlavor, PACKAGE_NAME_GITHUB_DEV, PACKAGE_NAME_GITHUB_STABLE, PACKAGE_NAME_STORE,
+    PACKAGE_NAME_WIRED,
 };
 use std::collections::HashSet;
 use std::time::Duration;
@@ -119,23 +120,36 @@ pub fn get_process_name(
     let fallbacks = match flavor {
         ClientFlavor::Store => {
             if alvr_common::is_stable() {
-                vec![PACKAGE_NAME_STORE, PACKAGE_NAME_GITHUB_STABLE]
+                vec![
+                    PACKAGE_NAME_WIRED,
+                    PACKAGE_NAME_STORE,
+                    PACKAGE_NAME_GITHUB_STABLE,
+                ]
             } else {
-                vec![PACKAGE_NAME_GITHUB_DEV]
+                vec![PACKAGE_NAME_WIRED, PACKAGE_NAME_GITHUB_DEV]
             }
         }
         ClientFlavor::Github => {
             if alvr_common::is_stable() {
-                vec![PACKAGE_NAME_GITHUB_STABLE, PACKAGE_NAME_STORE]
+                vec![
+                    PACKAGE_NAME_WIRED,
+                    PACKAGE_NAME_GITHUB_STABLE,
+                    PACKAGE_NAME_STORE,
+                ]
             } else {
-                vec![PACKAGE_NAME_GITHUB_DEV]
+                vec![PACKAGE_NAME_WIRED, PACKAGE_NAME_GITHUB_DEV]
             }
         }
         ClientFlavor::Custom(name) => {
             if alvr_common::is_stable() {
-                vec![name, PACKAGE_NAME_STORE, PACKAGE_NAME_GITHUB_STABLE]
+                vec![
+                    name,
+                    PACKAGE_NAME_WIRED,
+                    PACKAGE_NAME_STORE,
+                    PACKAGE_NAME_GITHUB_STABLE,
+                ]
             } else {
-                vec![name, PACKAGE_NAME_GITHUB_DEV]
+                vec![name, PACKAGE_NAME_WIRED, PACKAGE_NAME_GITHUB_DEV]
             }
         }
     };

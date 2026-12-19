@@ -1645,7 +1645,9 @@ pub fn session_settings_default() -> SettingsDefault {
         variant: FrameSizeDefaultVariant::Absolute,
         Scale: 1.0,
         Absolute: FrameSizeAbsoluteDefault {
-            width: 2144,
+            // Wired Quest 3S tuning: native-ish per-eye width instead of 2144 (less GPU load,
+            // keeps 90 FPS achievable on mid-range GPUs like the RTX 3060 Ti).
+            width: 1856,
             height: OptionalDefault {
                 set: false,
                 content: 1072,
@@ -1732,14 +1734,17 @@ pub fn session_settings_default() -> SettingsDefault {
             adapter_index: 0,
             transcoding_view_resolution: view_resolution.clone(),
             emulated_headset_view_resolution: view_resolution,
-            preferred_fps: 72.,
-            max_buffering_frames: 2.0,
+            // Wired tuning: 90 FPS target with 1.5 frames of client-side buffering.
+            preferred_fps: 90.,
+            max_buffering_frames: 1.5,
             buffering_history_weight: 0.90,
             enforce_server_frame_pacing: true,
             bitrate: BitrateConfigDefault {
                 gui_collapsed: false,
                 mode: BitrateModeDefault {
-                    ConstantMbps: 30,
+                    // Wired tuning: USB 3 has plenty of headroom, so default to a fixed 200 Mbps
+                    // H.264 stream instead of the conservative 30 Mbps wireless default.
+                    ConstantMbps: 200,
                     Adaptive: BitrateModeAdaptiveDefault {
                         gui_collapsed: true,
                         saturation_multiplier: 0.95,
@@ -2206,7 +2211,8 @@ pub fn session_settings_default() -> SettingsDefault {
                 },
             },
             client_discovery: SwitchDefault {
-                enabled: true,
+                // Wired-first fork: no mDNS discovery needed, the USB client connects over ADB.
+                enabled: false,
                 content: DiscoveryConfigDefault {
                     auto_trust_clients: cfg!(debug_assertions),
                 },
@@ -2221,7 +2227,8 @@ pub fn session_settings_default() -> SettingsDefault {
             },
             wired_client_autolaunch: SwitchDefault {
                 enabled: true,
-                content: WiredClientAutoLaunchConfigDefault { boot_delay: 0 },
+                // Give the headset a moment to finish booting before launching the client.
+                content: WiredClientAutoLaunchConfigDefault { boot_delay: 2 },
             },
             web_server_port: 8082,
             osc_local_port: 9942,
@@ -2240,7 +2247,9 @@ pub fn session_settings_default() -> SettingsDefault {
             },
             server_buffer_config: socket_buffer_config.clone(),
             client_buffer_config: socket_buffer_config,
-            max_queued_server_video_frames: 1024,
+            // Wired tuning: bound the encoder-to-socket queue to a few frames so a slow USB
+            // link drops/recovers via IDR instead of building up hundreds of ms of latency.
+            max_queued_server_video_frames: 4,
             avoid_video_glitching: false,
             minimum_idr_interval_ms: 100,
             enable_on_connect_script: false,
