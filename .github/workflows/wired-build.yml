@@ -30,7 +30,7 @@ jobs:
           RUST_BACKTRACE: 1
         run: |
           cargo xtask build-streamer --platform windows --distribution
-          Compress-Archive -Path build/alvr_streamer_windows -DestinationPath alvr_streamer_wired_windows.zip
+          zip -r9X alvr_streamer_wired_windows.zip ./build/alvr_streamer_windows
 
       - name: Upload streamer
         uses: actions/upload-artifact@v7

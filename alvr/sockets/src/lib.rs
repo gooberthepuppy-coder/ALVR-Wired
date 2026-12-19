@@ -489,7 +489,7 @@ impl SocketConnection {
 
         let (maybe_udp_writer, maybe_udp_poller) = match maybe_udp_socket {
             Some(socket) => {
-                let (udp_writer, udp_reader) = udp::split_multiplexed(socket, config).to_con()?;
+                let (udp_writer, udp_reader) = udp::split_multiplexed(socket, &config).to_con()?;
 
                 (
                     Some(Arc::new(udp_writer)),
